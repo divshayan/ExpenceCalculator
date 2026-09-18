@@ -1,0 +1,41 @@
+{
+  "person1": {
+    "name": "Shayan",
+    "income": 32709.0,
+    "percentage": 65.933600757927,
+    "fixed_costs_total": 14765.0
+  },
+  "person2": {
+    "name": "Ewa",
+    "income": 16900.0,
+    "percentage": 34.06639924207301,
+    "fixed_costs_total": 3433.0
+  },
+  "fixed_costs": [
+    {
+      "description": "L\u00e5n",
+      "amount": 13215.0,
+      "person": "person1"
+    },
+    {
+      "description": "LF",
+      "amount": 350.0,
+      "person": "person1"
+    },
+    {
+      "description": "St\u00e4d",
+      "amount": 1200.0,
+      "person": "person1"
+    },
+    {
+      "description": "Avgift",
+      "amount": 3278.0,
+      "person": "person2"
+    },
+    {
+      "description": "El",
+      "amount": 155.0,
+      "person": "person2"
+    }
+  ]
+}

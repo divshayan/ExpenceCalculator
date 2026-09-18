@@ -1,0 +1,1106 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>Ciana Rules</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#E9EDE7" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+  /* ---------- tokens ---------- */
+  :root {
+    --paper: #E9EDE7;
+    --paper-raised: #FFFFFF;
+    --paper-sunken: #DEE4DA;
+    --ink: #1E2B22;
+    --ink-soft: #57644F;
+    --ink-faint: #8A9483;
+    --line: #C9D2C3;
+    --brass: #A87A34;
+    --brass-strong: #8C6529;
+    --brass-tint: #F1E4CC;
+    --teal: #386669;
+    --teal-strong: #2B4F51;
+    --teal-tint: #DCE9E9;
+    --moss: #45704E;
+    --rust: #9C4128;
+    --shadow: rgba(30, 43, 34, 0.10);
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --font-display: "Fraunces", Georgia, "Iowan Old Style", serif;
+    --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #10140D;
+      --paper-raised: #1B221A;
+      --paper-sunken: #171D14;
+      --ink: #E8EDE3;
+      --ink-soft: #A9B6A0;
+      --ink-faint: #71806A;
+      --line: #2C362A;
+      --brass: #D9A857;
+      --brass-strong: #E9C07E;
+      --brass-tint: #35291A;
+      --teal: #7FB1B3;
+      --teal-strong: #A6D0D1;
+      --teal-tint: #16292A;
+      --moss: #82B589;
+      --rust: #DE8266;
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10140D;
+    --paper-raised: #1B221A;
+    --paper-sunken: #171D14;
+    --ink: #E8EDE3;
+    --ink-soft: #A9B6A0;
+    --ink-faint: #71806A;
+    --line: #2C362A;
+    --brass: #D9A857;
+    --brass-strong: #E9C07E;
+    --brass-tint: #35291A;
+    --teal: #7FB1B3;
+    --teal-strong: #A6D0D1;
+    --teal-tint: #16292A;
+    --moss: #82B589;
+    --rust: #DE8266;
+    --shadow: rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+  button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, a:focus-visible {
+    outline: 2px solid var(--teal); outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* ---------- shell ---------- */
+  #topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(env(safe-area-inset-top) + 12px) 18px 12px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  #topbar .wordmark {
+    font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: 0.2px;
+  }
+  #topbar .steps { display: flex; gap: 6px; }
+  #topbar .step-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--line);
+  }
+  #topbar .step-dot.active { background: var(--brass); }
+  #topbar .step-dot.done { background: var(--moss); }
+  #topbar .gear {
+    height: 34px; padding: 0 12px 0 10px; border-radius: 17px; border: 1px solid var(--line);
+    background: var(--paper-raised); display: flex; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  #topbar .gear svg { width: 16px; height: 16px; stroke: var(--ink-soft); flex-shrink: 0; }
+  #topbar .gear span { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+
+  main { max-width: 480px; margin: 0 auto; padding: 20px 18px 40px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fade-in .25s ease-out; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-faint);
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .screen-title { font-size: 26px; margin-bottom: 4px; }
+  .screen-sub { color: var(--ink-soft); font-size: 14.5px; line-height: 1.5; margin: 6px 0 22px; }
+
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: 0 2px 10px var(--shadow);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card-top-rule { border-top: 3px solid var(--brass); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600; margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--paper); color: var(--ink);
+  }
+  .field input[type="number"] { font-family: var(--font-mono); }
+  .field-row { display: flex; gap: 10px; }
+  .field-row .field { flex: 1; }
+
+  .person-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot.p1 { background: var(--brass); }
+  .dot.p2 { background: var(--teal); }
+
+  /* fixed cost rows */
+  #fixedList { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .fixed-row { display: grid; grid-template-columns: 1fr 84px auto auto; gap: 8px; align-items: center; }
+  .fixed-row input { padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+  .fixed-row input[data-role="amount"] { font-family: var(--font-mono); text-align: right; }
+  .fixed-row select { padding: 9px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+    background: var(--paper-raised); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: var(--rust); font-size: 16px; line-height: 1;
+  }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 13px 16px; border-radius: var(--radius-sm);
+    border: 1px solid transparent; font-weight: 600; font-size: 15px; cursor: pointer;
+  }
+  .btn-primary { background: var(--brass); color: #ffffff; }
+  .btn-primary:disabled { background: var(--paper-sunken); color: var(--ink-faint); cursor: not-allowed; }
+  .btn-outline { background: var(--paper-raised); color: var(--ink); border-color: var(--line); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: none; text-decoration: underline; padding: 8px; }
+  .btn-dashed { background: transparent; border: 1px dashed var(--line); color: var(--ink-soft); }
+  .btn-sm { padding: 9px 10px; font-size: 13px; }
+
+  /* ---------- welcome ---------- */
+  .logo-block { text-align: center; padding: 40px 0 28px; }
+  .logo-block .mark { font-family: var(--font-display); font-size: 40px; font-weight: 600; }
+  .logo-block .tag { color: var(--ink-faint); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 6px; }
+  .dropzone {
+    border: 1px dashed var(--line); border-radius: var(--radius-md); padding: 30px 18px; text-align: center;
+    background: var(--paper-raised);
+  }
+  .dropzone .icon { font-size: 28px; margin-bottom: 8px; }
+  .resume-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .resume-card .meta { font-size: 13px; color: var(--ink-soft); }
+
+  /* ---------- review ---------- */
+  .progress-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .progress-track { height: 4px; background: var(--paper-sunken); border-radius: 2px; overflow: hidden; margin-bottom: 18px; }
+  .progress-fill { height: 100%; background: var(--brass); border-radius: 2px; }
+
+  .tx-card { text-align: left; }
+  .tx-amount { font-size: 34px; font-weight: 600; margin: 2px 0 10px; }
+  .tx-merchant { font-size: 17px; font-weight: 600; }
+  .tx-meta { color: var(--ink-soft); font-size: 13.5px; margin-top: 4px; }
+
+  #ledgerList { display: flex; flex-direction: column; }
+  .ledger-empty { color: var(--ink-faint); font-size: 13.5px; text-align: center; padding: 18px 0; }
+  .ledger-row {
+    display: flex; justify-content: space-between; gap: 10px; padding: 10px 0;
+    border-bottom: 1px dashed var(--line); font-size: 13.5px;
+  }
+  .ledger-row:last-child { border-bottom: none; }
+  .ledger-row .lr-main { min-width: 0; }
+  .ledger-row .lr-merchant { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ledger-row .lr-decision { color: var(--ink-faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .ledger-row .lr-shares { text-align: right; flex-shrink: 0; }
+  .ledger-row .lr-shares .s1 { color: var(--brass-strong); }
+  .ledger-row .lr-shares .s2 { color: var(--teal-strong); }
+
+  #actionbar {
+    position: sticky; bottom: 0; left: 0; right: 0;
+    background: var(--paper); border-top: 1px solid var(--line);
+    padding: 12px 18px calc(env(safe-area-inset-bottom) + 12px);
+    margin: 0 calc(-1 * 18px);
+  }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid3 + .grid3 { margin-top: 8px; }
+  .act-btn {
+    padding: 14px 6px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+    background: var(--paper-raised); font-weight: 600; font-size: 12.5px; text-align: center; cursor: pointer;
+    line-height: 1.25;
+  }
+  .act-btn small { display: block; font-weight: 400; color: var(--ink-faint); font-size: 10.5px; margin-top: 2px; }
+  .act-btn.to-p1 { color: var(--brass-strong); }
+  .act-btn.to-p2 { color: var(--teal-strong); }
+  .act-btn.consolidate { background: var(--brass); color: #fff; border-color: var(--brass); }
+  .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ---------- result ---------- */
+  .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .stat-tile { border-radius: var(--radius-md); padding: 14px; border: 1px solid var(--line); }
+  .stat-tile.p1 { background: var(--brass-tint); }
+  .stat-tile.p2 { background: var(--teal-tint); }
+  .stat-tile .stat-name { font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+  .stat-tile.p1 .stat-name { color: var(--brass-strong); }
+  .stat-tile.p2 .stat-name { color: var(--teal-strong); }
+  .stat-tile .stat-value { font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
+
+  .balance-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13.5px; border-bottom: 1px dashed var(--line); }
+  .balance-row:last-child { border-bottom: none; }
+  .balance-row .label { color: var(--ink-soft); }
+
+  .headline-card { background: var(--ink); color: var(--paper); text-align: center; padding: 26px 20px; }
+  :root[data-theme="dark"] .headline-card, :root:not([data-theme="light"]) .headline-card { background: var(--paper-raised); border: 1px solid var(--brass); }
+  .headline-card .shout { font-family: var(--font-display); font-style: italic; font-size: 22px; margin-bottom: 8px; }
+  .headline-card .verdict { font-size: 17px; font-weight: 500; }
+  .headline-card .verdict .amt { font-family: var(--font-mono); font-weight: 600; }
+
+  .hidden { display: none !important; }
+
+  /* ---------- in-page modal (native alert/confirm are unreliable in an
+     "Add to Home Screen" standalone app on iOS, so we render our own) ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(20, 26, 18, 0.45);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px; padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
+    animation: fade-in 0.15s ease-out;
+  }
+  .modal-card {
+    width: 100%; max-width: 420px;
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--radius-md);
+    box-shadow: 0 8px 30px var(--shadow); padding: 20px;
+  }
+  .modal-message { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions .btn { width: auto; flex: 1; }
+</style>
+
+<div id="topbar">
+  <div class="wordmark">Ciana rules</div>
+  <div class="steps" id="stepDots">
+    <span class="step-dot" data-step="setup"></span>
+    <span class="step-dot" data-step="welcome"></span>
+    <span class="step-dot" data-step="review"></span>
+    <span class="step-dot" data-step="result"></span>
+  </div>
+  <button class="gear" id="gearBtn" aria-label="Open setup — edit names, income, and fixed costs">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    <span>Setup</span>
+  </button>
+</div>
+
+<main>
+  <!-- ================= SETUP ================= -->
+  <section class="screen" id="screen-setup">
+    <div class="eyebrow">Step 1 · Household</div>
+    <h1 class="screen-title">Names &amp; income</h1>
+    <p class="screen-sub">Set the two of you up once. This drives the income-weighted split and the fixed-cost balance, exactly like the desktop app.</p>
+
+    <div class="card card-top-rule">
+      <div class="field-row">
+        <div class="field">
+          <label for="name1">Name</label>
+          <input id="name1" type="text" placeholder="Person 1" />
+        </div>
+        <div class="field">
+          <label for="income1">Monthly income</label>
+          <input id="income1" type="number" inputmode="decimal" placeholder="0" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="name2">Name</label>
+          <input id="name2" type="text" placeholder="Person 2" />
+        </div>
+        <div class="field">
+          <label for="income2">Monthly income</label>
+          <input id="income2" type="number" inputmode="decimal" placeholder="0" />
+        </div>
+      </div>
+      <div id="pctPreview" class="tx-meta"></div>
+    </div>
+
+    <div class="eyebrow" style="margin-top: 22px;">Fixed costs</div>
+    <p class="screen-sub" style="margin-top: 4px;">Things each of you already pays alone each month (rent, subscriptions...). Netted against your weighted fair share at the end.</p>
+    <div class="card">
+      <div id="fixedList"></div>
+      <button class="btn btn-dashed btn-sm" id="addFixedBtn" type="button">+ Add fixed cost</button>
+    </div>
+
+    <button class="btn btn-primary" id="saveSetupBtn">Save &amp; continue</button>
+  </section>
+
+  <!-- ================= WELCOME / IMPORT ================= -->
+  <section class="screen" id="screen-welcome">
+    <div class="logo-block">
+      <div class="mark">Ciana rules</div>
+      <div class="tag">Upp med cashen</div>
+    </div>
+
+    <div id="resumeCard" class="card resume-card hidden">
+      <div>
+        <div style="font-weight:600;">Invoice in progress</div>
+        <div class="meta" id="resumeMeta"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="resumeBtn" style="width:auto;">Resume</button>
+    </div>
+
+    <div id="lastResultCard" class="card resume-card hidden">
+      <div>
+        <div style="font-weight:600;">Last settlement ready</div>
+        <div class="meta" id="lastResultMeta"></div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="viewLastResultBtn" style="width:auto;">View</button>
+    </div>
+
+    <div class="dropzone">
+      <div class="icon">🧾</div>
+      <div style="font-weight:600; margin-bottom:4px;">Import this month's invoice</div>
+      <div class="tx-meta" style="margin-bottom:16px;">An .xlsx with Transaktionsdatum, Inköpsställe, Belopp, Valuta and Kortinnehavare columns.</div>
+      <input type="file" accept=".xlsx" id="fileInput" style="display:none;" />
+      <button class="btn btn-primary" id="pickFileBtn" style="width:auto; padding-left:24px; padding-right:24px;">Choose file</button>
+    </div>
+    <p class="tx-meta" id="welcomeError" style="color: var(--rust); margin-top: 12px;"></p>
+  </section>
+
+  <!-- ================= REVIEW ================= -->
+  <section class="screen" id="screen-review">
+    <div class="eyebrow">Step 3 · Review</div>
+    <div class="progress-line">
+      <h1 class="screen-title" style="font-size:20px;" id="reviewFileName">Invoice</h1>
+      <div class="tx-meta" id="reviewProgress"></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+
+    <div class="card card-top-rule tx-card" id="txCard">
+      <div class="tx-amount num" id="txAmount">—</div>
+      <div class="tx-merchant" id="txMerchant">Load an invoice to begin</div>
+      <div class="tx-meta" id="txMeta"></div>
+    </div>
+
+    <div class="eyebrow">Sanity check</div>
+    <div class="card" style="max-height: 260px; overflow-y: auto;">
+      <div id="ledgerList"><div class="ledger-empty">Decisions will build up here as you go.</div></div>
+    </div>
+
+    <div id="actionbar">
+      <div class="grid3">
+        <button class="act-btn" id="btnUndo" type="button">↺ Undo<small>last row</small></button>
+        <button class="act-btn" id="btnWeighted" type="button">⚖ Weighted<small id="weightedLabel">by income</small></button>
+        <button class="act-btn consolidate" id="btnConsolidate" type="button" disabled>Consolidate<small>see result</small></button>
+      </div>
+      <div class="grid3">
+        <button class="act-btn to-p1" id="btnP1" type="button">100%<small id="p1Label">Person 1</small></button>
+        <button class="act-btn" id="btnFifty" type="button">50 / 50<small>even split</small></button>
+        <button class="act-btn to-p2" id="btnP2" type="button">100%<small id="p2Label">Person 2</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="screen-result">
+    <div class="eyebrow">Step 4 · Settle up</div>
+    <h1 class="screen-title">Result</h1>
+    <p class="screen-sub">Credit-card shares are the straight totals from your arrow decisions — kept separate from the fixed-cost balance below, just like on desktop.</p>
+
+    <div class="eyebrow">Credit-card invoice</div>
+    <div class="stat-pair">
+      <div class="stat-tile p1"><div class="stat-name" id="resP1Name">Person 1</div><div class="stat-value num" id="resP1Amount">0.00</div></div>
+      <div class="stat-tile p2"><div class="stat-name" id="resP2Name">Person 2</div><div class="stat-value num" id="resP2Amount">0.00</div></div>
+    </div>
+
+    <div class="eyebrow">Fixed costs (weighted)</div>
+    <div class="card" id="fixedBreakdown"></div>
+
+    <div class="headline-card">
+      <div class="shout">Upp med cashen!</div>
+      <div class="verdict" id="finalVerdict">—</div>
+    </div>
+
+    <button class="btn btn-primary" id="newInvoiceBtn" style="margin-top:18px;">Start next month's invoice</button>
+    <button class="btn btn-ghost" id="backToReviewBtn">Back to review</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- storage ---------------- */
+  var KEYS = { settings: "ciana_settings_v1", invoice: "ciana_invoice_v1" };
+
+  function loadJSON(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function saveJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable, ignore */ }
+  }
+
+  var state = {
+    settings: loadJSON(KEYS.settings),
+    invoice: loadJSON(KEYS.invoice)
+  };
+
+  /* ---------------- helpers ---------------- */
+  function fmt(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function names() {
+    if (state.settings) return [state.settings.name1 || "Person 1", state.settings.name2 || "Person 2"];
+    return ["Person 1", "Person 2"];
+  }
+  function el(id) { return document.getElementById(id); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  // window.alert()/confirm() are unreliable inside an "Add to Home Screen" standalone
+  // app on iOS (no browser chrome to host the native dialog) — use our own instead.
+  function showModal(message, buttons) {
+    var overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    var card = document.createElement("div");
+    card.className = "modal-card";
+    var msg = document.createElement("p");
+    msg.className = "modal-message";
+    msg.textContent = message;
+    var actions = document.createElement("div");
+    actions.className = "modal-actions";
+    card.appendChild(msg);
+    card.appendChild(actions);
+    overlay.appendChild(card);
+
+    function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
+    buttons.forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn " + (b.primary ? "btn-primary" : "btn-outline") + " btn-sm";
+      btn.textContent = b.label;
+      btn.addEventListener("click", function () { close(); if (b.onClick) b.onClick(); });
+      actions.appendChild(btn);
+    });
+    document.body.appendChild(overlay);
+  }
+  function showAlert(message) {
+    showModal(message, [{ label: "OK", primary: true }]);
+  }
+  function showConfirm(message, confirmLabel, onConfirm) {
+    showModal(message, [
+      { label: "Cancel", primary: false },
+      { label: confirmLabel, primary: true, onClick: onConfirm }
+    ]);
+  }
+
+  /* ---------------- screen router ---------------- */
+  var STEP_ORDER = ["setup", "welcome", "review", "result"];
+  var currentScreen = "setup";
+
+  function showScreen(name) {
+    currentScreen = name;
+    STEP_ORDER.forEach(function (s) {
+      el("screen-" + s).classList.toggle("active", s === name);
+    });
+    qsa(".step-dot").forEach(function (dot) {
+      var step = dot.getAttribute("data-step");
+      var idx = STEP_ORDER.indexOf(step);
+      var curIdx = STEP_ORDER.indexOf(name);
+      dot.classList.toggle("active", step === name);
+      dot.classList.toggle("done", idx < curIdx);
+    });
+    window.scrollTo(0, 0);
+    if (name === "welcome") renderWelcome();
+    if (name === "review") renderReview();
+    if (name === "result") renderResult();
+  }
+
+  el("gearBtn").addEventListener("click", function () { showScreen("setup"); });
+
+  /* ================= SETUP SCREEN ================= */
+  function newFixedRow(desc, amount, person) {
+    return { id: "f" + Math.random().toString(36).slice(2, 9), desc: desc || "", amount: amount || "", person: person || "person1" };
+  }
+
+  var fixedRows = (state.settings && state.settings.fixedCosts) ? state.settings.fixedCosts.slice() : [];
+
+  function renderFixedList() {
+    var list = el("fixedList");
+    list.innerHTML = "";
+    if (fixedRows.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "ledger-empty";
+      empty.textContent = "No fixed costs yet.";
+      list.appendChild(empty);
+    }
+    fixedRows.forEach(function (row) {
+      var wrap = document.createElement("div");
+      wrap.className = "fixed-row";
+
+      var descInput = document.createElement("input");
+      descInput.type = "text";
+      descInput.placeholder = "Rent, phone plan...";
+      descInput.value = row.desc;
+      descInput.addEventListener("input", function () { row.desc = descInput.value; });
+
+      var amountInput = document.createElement("input");
+      amountInput.type = "number";
+      amountInput.setAttribute("data-role", "amount");
+      amountInput.inputMode = "decimal";
+      amountInput.placeholder = "0";
+      amountInput.value = row.amount;
+      amountInput.addEventListener("input", function () { row.amount = amountInput.value; });
+
+      var select = document.createElement("select");
+      var opt1 = document.createElement("option"); opt1.value = "person1";
+      var opt2 = document.createElement("option"); opt2.value = "person2";
+      var nm = names();
+      opt1.textContent = nm[0]; opt2.textContent = nm[1];
+      select.appendChild(opt1); select.appendChild(opt2);
+      select.value = row.person;
+      select.addEventListener("change", function () { row.person = select.value; });
+
+      var removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "icon-btn";
+      removeBtn.textContent = "×";
+      removeBtn.setAttribute("aria-label", "Remove fixed cost");
+      removeBtn.addEventListener("click", function () {
+        fixedRows = fixedRows.filter(function (r) { return r.id !== row.id; });
+        renderFixedList();
+      });
+
+      wrap.appendChild(descInput);
+      wrap.appendChild(amountInput);
+      wrap.appendChild(select);
+      wrap.appendChild(removeBtn);
+      list.appendChild(wrap);
+    });
+  }
+
+  el("addFixedBtn").addEventListener("click", function () {
+    fixedRows.push(newFixedRow());
+    renderFixedList();
+  });
+
+  function updatePctPreview() {
+    var i1 = parseFloat(el("income1").value) || 0;
+    var i2 = parseFloat(el("income2").value) || 0;
+    var total = i1 + i2;
+    var n1 = el("name1").value.trim() || "Person 1";
+    var n2 = el("name2").value.trim() || "Person 2";
+    if (total > 0) {
+      var p1 = (i1 / total * 100).toFixed(1);
+      var p2 = (i2 / total * 100).toFixed(1);
+      el("pctPreview").textContent = n1 + ": " + p1 + "%   ·   " + n2 + ": " + p2 + "%";
+    } else {
+      el("pctPreview").textContent = "";
+    }
+  }
+  ["name1", "name2", "income1", "income2"].forEach(function (id) {
+    el(id).addEventListener("input", function () {
+      updatePctPreview();
+      renderFixedList(); // keep the person dropdown labels current
+    });
+  });
+
+  function hydrateSetupForm() {
+    if (!state.settings) return;
+    el("name1").value = state.settings.name1 || "";
+    el("income1").value = state.settings.income1 || "";
+    el("name2").value = state.settings.name2 || "";
+    el("income2").value = state.settings.income2 || "";
+    updatePctPreview();
+  }
+
+  el("saveSetupBtn").addEventListener("click", function () {
+    var name1 = el("name1").value.trim() || "Person 1";
+    var name2 = el("name2").value.trim() || "Person 2";
+    var income1 = parseFloat(el("income1").value);
+    var income2 = parseFloat(el("income2").value);
+    if (isNaN(income1) || isNaN(income2) || income1 < 0 || income2 < 0) {
+      showAlert("Enter valid monthly income for both of you.");
+      return;
+    }
+    var cleanFixed = [];
+    for (var i = 0; i < fixedRows.length; i++) {
+      var r = fixedRows[i];
+      if (!r.desc && (r.amount === "" || r.amount == null)) continue;
+      var amt = parseFloat(r.amount);
+      if (isNaN(amt)) { showAlert("Fixed cost \"" + (r.desc || "(untitled)") + "\" needs a numeric amount."); return; }
+      cleanFixed.push({ desc: r.desc || "(no description)", amount: amt, person: r.person });
+    }
+
+    var total = income1 + income2;
+    var pct1 = total > 0 ? (income1 / total * 100) : 50;
+    var pct2 = total > 0 ? (income2 / total * 100) : 50;
+    var fixed1Total = cleanFixed.filter(function (r) { return r.person === "person1"; }).reduce(function (a, r) { return a + r.amount; }, 0);
+    var fixed2Total = cleanFixed.filter(function (r) { return r.person === "person2"; }).reduce(function (a, r) { return a + r.amount; }, 0);
+
+    state.settings = {
+      name1: name1, income1: income1, pct1: pct1, fixed1Total: fixed1Total,
+      name2: name2, income2: income2, pct2: pct2, fixed2Total: fixed2Total,
+      fixedCosts: cleanFixed
+    };
+    saveJSON(KEYS.settings, state.settings);
+    showScreen("welcome");
+  });
+
+  /* ================= WELCOME SCREEN ================= */
+  function renderWelcome() {
+    el("welcomeError").textContent = "";
+    var resumeCard = el("resumeCard");
+    var lastResultCard = el("lastResultCard");
+    resumeCard.classList.add("hidden");
+    lastResultCard.classList.add("hidden");
+
+    if (state.invoice && !state.invoice.finished && state.invoice.transactions && state.invoice.transactions.length) {
+      resumeCard.classList.remove("hidden");
+      el("resumeMeta").textContent = state.invoice.fileName + " — row " +
+        (state.invoice.currentIndex + 1) + " of " + state.invoice.transactions.length;
+    } else if (state.invoice && state.invoice.finished) {
+      lastResultCard.classList.remove("hidden");
+      el("lastResultMeta").textContent = state.invoice.fileName + " — all rows handled";
+    }
+  }
+  el("resumeBtn").addEventListener("click", function () { showScreen("review"); });
+  el("viewLastResultBtn").addEventListener("click", function () { showScreen("result"); });
+  el("pickFileBtn").addEventListener("click", function () { el("fileInput").click(); });
+
+  var REQUIRED_COLS = ["transaktionsdatum", "inköpsställe", "belopp", "valuta", "kortinnehavare"];
+
+  function parseAmount(raw) {
+    if (typeof raw === "number") return raw;
+    if (raw === null || raw === undefined || raw === "") return null;
+    var text = String(raw).replace(/[^0-9,.\-]/g, "");
+    if (text.indexOf(",") !== -1 && text.indexOf(".") === -1) {
+      text = text.replace(",", ".");
+    } else if (text.indexOf(",") !== -1 && text.indexOf(".") !== -1) {
+      text = text.replace(/\./g, "").replace(",", ".");
+    }
+    var val = parseFloat(text);
+    return isNaN(val) ? null : val;
+  }
+  function formatDateCell(v) {
+    if (v instanceof Date) {
+      return v.toLocaleDateString("sv-SE");
+    }
+    return v === null || v === undefined ? "" : String(v);
+  }
+
+  // Shared by both parsing paths below: turn a sheet's raw rows (array of arrays,
+  // 0-indexed, gaps as null — the same shape XLSX.utils.sheet_to_json({header:1}) gives)
+  // into the transaction list.
+  function extractTransactionsFromRows(rows) {
+    var headerRowIdx = -1, colIndex = {};
+    for (var r = 0; r < rows.length; r++) {
+      var line = rows[r] || [];
+      var norm = line.map(function (c) { return c === null || c === undefined ? "" : String(c).trim().toLowerCase(); });
+      var hasAll = REQUIRED_COLS.every(function (req) { return norm.indexOf(req) !== -1; });
+      if (hasAll) {
+        headerRowIdx = r;
+        REQUIRED_COLS.forEach(function (req) { colIndex[req] = norm.indexOf(req); });
+        break;
+      }
+    }
+    if (headerRowIdx === -1) {
+      throw new Error("Could not find a header row with: " + REQUIRED_COLS.join(", "));
+    }
+
+    var transactions = [];
+    for (var i = headerRowIdx + 1; i < rows.length; i++) {
+      var row = rows[i] || [];
+      var dateVal = row[colIndex["transaktionsdatum"]];
+      if (dateVal === null || dateVal === undefined || dateVal === "") break;
+      var amount = parseAmount(row[colIndex["belopp"]]);
+      if (amount === null) continue;
+      transactions.push({
+        date: formatDateCell(dateVal),
+        merchant: row[colIndex["inköpsställe"]] === null ? "" : String(row[colIndex["inköpsställe"]]),
+        amount: amount,
+        currency: row[colIndex["valuta"]] === null ? "" : String(row[colIndex["valuta"]]),
+        cardholder: row[colIndex["kortinnehavare"]] === null ? "" : String(row[colIndex["kortinnehavare"]])
+      });
+    }
+    return transactions;
+  }
+
+  function parseInvoiceFileViaSheetJS(arrayBuffer) {
+    var wb = XLSX.read(arrayBuffer, { type: "array", cellDates: true });
+    var sheet = wb.Sheets[wb.SheetNames[0]];
+    var rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
+    return extractTransactionsFromRows(rows);
+  }
+
+  /* ---- Lenient fallback reader ----
+     Some invoice exporters (seen from at least one bank) write their .xlsx zip
+     entries in a way the bundled SheetJS/JSZip build rejects ("Bad compressed
+     size..."), even though the file itself is perfectly intact — command-line
+     unzip and Python's zipfile open it fine because they trust the zip's central
+     directory. This fallback does the same: read the authoritative central
+     directory ourselves, pull out just the worksheet (and shared strings, if
+     present) part, and parse that XML directly — bypassing the strict local-header
+     size check that trips up the primary library. */
+  function readCentralDirectory(bytes, dv) {
+    var eocdSig = 0x06054b50;
+    var minPos = Math.max(0, bytes.length - 22 - 65535);
+    var found = -1;
+    for (var pos = bytes.length - 22; pos >= minPos; pos--) {
+      if (dv.getUint32(pos, true) === eocdSig) { found = pos; break; }
+    }
+    if (found === -1) throw new Error("This doesn't look like a valid Excel file.");
+    var entryCount = dv.getUint16(found + 10, true);
+    var cdOffset = dv.getUint32(found + 16, true);
+
+    var entries = [];
+    var p = cdOffset;
+    for (var e = 0; e < entryCount; e++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      var method = dv.getUint16(p + 10, true);
+      var compSize = dv.getUint32(p + 20, true);
+      var nameLen = dv.getUint16(p + 28, true);
+      var extraLen = dv.getUint16(p + 30, true);
+      var commentLen = dv.getUint16(p + 32, true);
+      var localOffset = dv.getUint32(p + 42, true);
+      var name = "";
+      for (var k = 0; k < nameLen; k++) name += String.fromCharCode(bytes[p + 46 + k]);
+      entries.push({ name: name, method: method, compSize: compSize, localOffset: localOffset });
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    return entries;
+  }
+  function findZipEntry(entries, name) {
+    for (var i = 0; i < entries.length; i++) { if (entries[i].name === name) return entries[i]; }
+    return null;
+  }
+  function inflateZipEntry(bytes, dv, entry) {
+    if (dv.getUint32(entry.localOffset, true) !== 0x04034b50) {
+      throw new Error("This file's internal structure looks damaged.");
+    }
+    var lNameLen = dv.getUint16(entry.localOffset + 26, true);
+    var lExtraLen = dv.getUint16(entry.localOffset + 28, true);
+    var dataStart = entry.localOffset + 30 + lNameLen + lExtraLen;
+    var raw = bytes.slice(dataStart, dataStart + entry.compSize);
+    if (entry.method === 0) return Promise.resolve(raw); // stored, no compression
+    if (entry.method === 8) {
+      if (typeof DecompressionStream === "undefined") {
+        return Promise.reject(new Error("Your browser is too old to open this file — please update iOS and try again."));
+      }
+      var stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+    }
+    return Promise.reject(new Error("This file uses a compression method this app doesn't support yet."));
+  }
+  function colLettersToIndex(letters) {
+    var idx = 0;
+    for (var i = 0; i < letters.length; i++) { idx = idx * 26 + (letters.charCodeAt(i) - 64); }
+    return idx - 1;
+  }
+  function buildRowsFromSheetXml(xmlText, sharedStrings) {
+    var doc = new DOMParser().parseFromString(xmlText, "application/xml");
+    var rowEls = doc.getElementsByTagName("row");
+    var rows = [];
+    for (var i = 0; i < rowEls.length; i++) {
+      var rowEl = rowEls[i];
+      var rowIndex = parseInt(rowEl.getAttribute("r"), 10) - 1;
+      if (isNaN(rowIndex) || rowIndex < 0) continue;
+      var cellEls = rowEl.getElementsByTagName("c");
+      var rowArr = [];
+      for (var j = 0; j < cellEls.length; j++) {
+        var c = cellEls[j];
+        var ref = (c.getAttribute("r") || "").replace(/[0-9]/g, "");
+        var colIdx = colLettersToIndex(ref);
+        if (isNaN(colIdx) || colIdx < 0) continue;
+        var type = c.getAttribute("t");
+        var value = null;
+        if (type === "inlineStr") {
+          var isEl = c.getElementsByTagName("is")[0];
+          value = isEl ? isEl.textContent : "";
+        } else {
+          var vEl = c.getElementsByTagName("v")[0];
+          var raw = vEl ? vEl.textContent : null;
+          if (raw === null || raw === "") { value = null; }
+          else if (type === "s") { value = sharedStrings[parseInt(raw, 10)] || ""; }
+          else if (type === "str") { value = raw; }
+          else if (type === "b") { value = raw === "1"; }
+          else if (type === "e") { value = raw; }
+          else { value = parseFloat(raw); }
+        }
+        while (rowArr.length < colIdx) rowArr.push(null);
+        rowArr[colIdx] = value;
+      }
+      while (rows.length < rowIndex) rows.push([]);
+      rows[rowIndex] = rowArr;
+    }
+    return rows;
+  }
+  function parseSharedStrings(xmlText) {
+    var doc = new DOMParser().parseFromString(xmlText, "application/xml");
+    var siEls = doc.getElementsByTagName("si");
+    var out = [];
+    for (var i = 0; i < siEls.length; i++) { out.push(siEls[i].textContent || ""); }
+    return out;
+  }
+
+  function parseInvoiceFileLenient(arrayBuffer) {
+    var bytes = new Uint8Array(arrayBuffer);
+    var dv = new DataView(arrayBuffer);
+    var entries = readCentralDirectory(bytes, dv);
+    var sheetEntry = findZipEntry(entries, "xl/worksheets/sheet1.xml");
+    if (!sheetEntry) return Promise.reject(new Error("Could not find a worksheet inside this file."));
+    var sharedEntry = findZipEntry(entries, "xl/sharedStrings.xml");
+
+    return inflateZipEntry(bytes, dv, sheetEntry).then(function (sheetBytes) {
+      var sheetXml = new TextDecoder("utf-8").decode(sheetBytes);
+      if (!sharedEntry) return buildRowsFromSheetXml(sheetXml, []);
+      return inflateZipEntry(bytes, dv, sharedEntry).then(function (sharedBytes) {
+        var sharedXml = new TextDecoder("utf-8").decode(sharedBytes);
+        return buildRowsFromSheetXml(sheetXml, parseSharedStrings(sharedXml));
+      });
+    }).then(extractTransactionsFromRows);
+  }
+
+  function resolveTransactions(arrayBuffer) {
+    try {
+      return Promise.resolve(parseInvoiceFileViaSheetJS(arrayBuffer));
+    } catch (primaryErr) {
+      var msg = (primaryErr && primaryErr.message) ? primaryErr.message.toLowerCase() : "";
+      var zipRelated = msg.indexOf("compress") !== -1 || msg.indexOf("zip") !== -1 || msg.indexOf("central directory") !== -1 || msg.indexOf("corrupted") !== -1;
+      if (!zipRelated) return Promise.reject(primaryErr);
+      try {
+        return parseInvoiceFileLenient(arrayBuffer);
+      } catch (fallbackErr) {
+        return Promise.reject(fallbackErr);
+      }
+    }
+  }
+
+  el("fileInput").addEventListener("change", function (evt) {
+    var file = evt.target.files && evt.target.files[0];
+    if (!file) return;
+    el("welcomeError").textContent = "";
+
+    var readAsArrayBuffer = file.arrayBuffer
+      ? function () { return file.arrayBuffer(); }
+      : function () {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function () { resolve(reader.result); };
+            reader.onerror = function () { reject(new Error("Could not read that file.")); };
+            reader.readAsArrayBuffer(file);
+          });
+        };
+
+    readAsArrayBuffer().then(function (buffer) {
+      return resolveTransactions(buffer);
+    }).then(function (transactions) {
+      if (!transactions.length) throw new Error("No transaction rows found below the header.");
+      state.invoice = {
+        fileName: file.name,
+        transactions: transactions,
+        processed: [],
+        currentIndex: 0,
+        finished: false
+      };
+      saveJSON(KEYS.invoice, state.invoice);
+      showScreen("review");
+    }).catch(function (err) {
+      el("welcomeError").textContent = (err && err.message) || String(err);
+    }).then(function () {
+      el("fileInput").value = "";
+    });
+  });
+
+  /* ================= REVIEW SCREEN ================= */
+  function renderReview() {
+    var nm = names();
+    el("p1Label").textContent = nm[0];
+    el("p2Label").textContent = nm[1];
+    var pct = state.settings ? (nm[0] + " " + state.settings.pct1.toFixed(0) + "% / " + nm[1] + " " + state.settings.pct2.toFixed(0) + "%") : "even";
+    el("weightedLabel").textContent = "by income (" + pct + ")";
+
+    if (!state.invoice) {
+      el("reviewFileName").textContent = "No invoice loaded";
+      el("txMerchant").textContent = "Go back and import a file";
+      el("txAmount").textContent = "—";
+      el("txMeta").textContent = "";
+      el("reviewProgress").textContent = "";
+      el("progressFill").style.width = "0%";
+      renderLedger();
+      setActionButtonsEnabled(false);
+      return;
+    }
+
+    el("reviewFileName").textContent = state.invoice.fileName;
+    var total = state.invoice.transactions.length;
+    var idx = state.invoice.currentIndex;
+    el("reviewProgress").textContent = Math.min(idx + 1, total) + " / " + total;
+    el("progressFill").style.width = (Math.min(idx, total) / total * 100) + "%";
+
+    if (idx >= total) {
+      el("txMerchant").textContent = "All rows handled";
+      el("txAmount").textContent = "";
+      el("txMeta").textContent = "Tap Consolidate to see the result.";
+      setActionButtonsEnabled(false);
+      el("btnConsolidate").disabled = false;
+      el("btnUndo").disabled = state.invoice.processed.length === 0;
+    } else {
+      var tx = state.invoice.transactions[idx];
+      el("txAmount").textContent = fmt(tx.amount) + (tx.currency ? " " + tx.currency : "");
+      el("txMerchant").textContent = tx.merchant || "(no description)";
+      el("txMeta").textContent = tx.date + (tx.cardholder ? " · " + tx.cardholder : "");
+      setActionButtonsEnabled(true);
+      el("btnConsolidate").disabled = true;
+      el("btnUndo").disabled = state.invoice.processed.length === 0;
+    }
+
+    renderLedger();
+  }
+
+  function setActionButtonsEnabled(on) {
+    ["btnP1", "btnP2", "btnFifty", "btnWeighted"].forEach(function (id) { el(id).disabled = !on; });
+  }
+
+  function renderLedger() {
+    var list = el("ledgerList");
+    list.innerHTML = "";
+    var processed = state.invoice ? state.invoice.processed : [];
+    if (!processed.length) {
+      list.innerHTML = '<div class="ledger-empty">Decisions will build up here as you go.</div>';
+      return;
+    }
+    processed.forEach(function (row) {
+      var item = document.createElement("div");
+      item.className = "ledger-row";
+      item.innerHTML =
+        '<div class="lr-main"><div class="lr-merchant">' + escapeHtml(row.merchant || "(no description)") + '</div>' +
+        '<div class="lr-decision">' + escapeHtml(row.decisionLabel) + '</div></div>' +
+        '<div class="lr-shares"><div class="s1 num">' + fmt(row.share1) + '</div><div class="s2 num">' + fmt(row.share2) + '</div></div>';
+      list.appendChild(item);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function applyDecision(label, ratio1, ratio2) {
+    if (!state.invoice) return;
+    var idx = state.invoice.currentIndex;
+    if (idx >= state.invoice.transactions.length) return;
+    var tx = state.invoice.transactions[idx];
+    var record = {
+      date: tx.date, merchant: tx.merchant, amount: tx.amount, currency: tx.currency, cardholder: tx.cardholder,
+      decisionLabel: label, share1: tx.amount * ratio1, share2: tx.amount * ratio2
+    };
+    state.invoice.processed.push(record);
+    state.invoice.currentIndex += 1;
+    saveJSON(KEYS.invoice, state.invoice);
+    renderReview();
+  }
+
+  el("btnP1").addEventListener("click", function () { applyDecision("100% -> " + names()[0], 1, 0); });
+  el("btnP2").addEventListener("click", function () { applyDecision("100% -> " + names()[1], 0, 1); });
+  el("btnFifty").addEventListener("click", function () { applyDecision("50 / 50", 0.5, 0.5); });
+  el("btnWeighted").addEventListener("click", function () {
+    var p1 = state.settings ? state.settings.pct1 / 100 : 0.5;
+    var p2 = state.settings ? state.settings.pct2 / 100 : 0.5;
+    applyDecision("Weighted %", p1, p2);
+  });
+  el("btnUndo").addEventListener("click", function () {
+    if (!state.invoice || !state.invoice.processed.length) return;
+    state.invoice.processed.pop();
+    state.invoice.currentIndex -= 1;
+    saveJSON(KEYS.invoice, state.invoice);
+    renderReview();
+  });
+  el("btnConsolidate").addEventListener("click", function () {
+    if (!state.invoice || state.invoice.currentIndex < state.invoice.transactions.length) return;
+    state.invoice.finished = true;
+    saveJSON(KEYS.invoice, state.invoice);
+    showScreen("result");
+  });
+
+  /* ================= RESULT SCREEN ================= */
+  function computeSettlement() {
+    var nm = names();
+    var owed1 = 0, owed2 = 0;
+    (state.invoice ? state.invoice.processed : []).forEach(function (r) { owed1 += r.share1; owed2 += r.share2; });
+
+    var fixed1 = state.settings ? state.settings.fixed1Total : 0;
+    var fixed2 = state.settings ? state.settings.fixed2Total : 0;
+    var pct1 = state.settings ? state.settings.pct1 / 100 : 0.5;
+    var totalFixed = fixed1 + fixed2;
+    var fairFixed1 = pct1 * totalFixed;
+    var fixedBalance1 = fixed1 - fairFixed1;
+
+    return { name1: nm[0], name2: nm[1], owed1: owed1, owed2: owed2, fixed1: fixed1, fixed2: fixed2, fairFixed1: fairFixed1, fixedBalance1: fixedBalance1 };
+  }
+
+  function renderResult() {
+    var s = computeSettlement();
+    el("resP1Name").textContent = s.name1;
+    el("resP2Name").textContent = s.name2;
+    el("resP1Amount").textContent = fmt(s.owed1);
+    el("resP2Amount").textContent = fmt(s.owed2);
+
+    var breakdown = el("fixedBreakdown");
+    breakdown.innerHTML =
+      '<div class="balance-row"><span class="label">' + escapeHtml(s.name1) + ' paid</span><span class="num">' + fmt(s.fixed1) + '</span></div>' +
+      '<div class="balance-row"><span class="label">' + escapeHtml(s.name1) + ' weighted fair share</span><span class="num">' + fmt(s.fairFixed1) + '</span></div>' +
+      '<div class="balance-row"><span class="label">' + escapeHtml(s.name2) + ' paid</span><span class="num">' + fmt(s.fixed2) + '</span></div>' +
+      '<div class="balance-row"><span class="label">Balance</span><span class="num">' + fmt(Math.abs(s.fixedBalance1)) + '</span></div>';
+
+    var verdict = el("finalVerdict");
+    if (Math.abs(s.fixedBalance1) < 0.005) {
+      verdict.innerHTML = "Fixed costs are already even between " + escapeHtml(s.name1) + " and " + escapeHtml(s.name2) + ".";
+    } else if (s.fixedBalance1 > 0) {
+      verdict.innerHTML = escapeHtml(s.name2) + " owes " + escapeHtml(s.name1) + " <span class=\"amt\">" + fmt(s.fixedBalance1) + "</span>";
+    } else {
+      verdict.innerHTML = escapeHtml(s.name1) + " owes " + escapeHtml(s.name2) + " <span class=\"amt\">" + fmt(Math.abs(s.fixedBalance1)) + "</span>";
+    }
+  }
+
+  el("backToReviewBtn").addEventListener("click", function () { showScreen("review"); });
+  el("newInvoiceBtn").addEventListener("click", function () {
+    showConfirm(
+      "Start a new invoice? This clears the current one \u2014 your settings stay.",
+      "Start new",
+      function () {
+        state.invoice = null;
+        saveJSON(KEYS.invoice, null);
+        showScreen("welcome");
+      }
+    );
+  });
+
+  /* ---------------- boot ---------------- */
+  renderFixedList();
+  hydrateSetupForm();
+
+  if (!state.settings) {
+    showScreen("setup");
+  } else if (state.invoice && state.invoice.finished) {
+    showScreen("welcome");
+  } else if (state.invoice && state.invoice.transactions && state.invoice.transactions.length) {
+    showScreen("welcome");
+  } else {
+    showScreen("welcome");
+  }
+})();
+</script>
+
+</body></html>
